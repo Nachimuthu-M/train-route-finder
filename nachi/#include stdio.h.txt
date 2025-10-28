@@ -1,0 +1,71 @@
+#include <stdio.h>
+#include <limits.h>
+#include <stdbool.h>
+#define MAX 10
+int minDistance(int dist[], bool visited[], int n) {
+ int min = INT_MAX, min_index;
+ for (int v = 0; v < n; v++)
+ if (visited[v] == false && dist[v] <= min)
+ min = dist[v], min_index = v;
+ return min_index;
+}
+void dijkstra(int graph[MAX][MAX], int n, int src, char stations[MAX][20]) {
+ int dist[MAX], parent[MAX];
+ bool visited[MAX];
+ for (int i = 0; i < n; i++) {
+ dist[i] = INT_MAX;
+ visited[i] = false;
+ parent[i] = -1;
+ }
+ dist[src] = 0;
+ for (int count = 0; count < n - 1; count++) {
+ int u = minDistance(dist, visited, n);
+ visited[u] = true;
+ for (int v = 0; v < n; v++)
+ if (!visited[v] && graph[u][v] && dist[u] != INT_MAX
+ && dist[u] + graph[u][v] < dist[v]) {
+ parent[v] = u;
+ dist[v] = dist[u] + graph[u][v];
+ }
+ }
+ printf("\nShortest distance from source station:\n");
+ for (int i = 0; i < n; i++)
+ printf("%s → %s = %d km\n", stations[src], stations[i], dist[i]);
+ printf("\nShortest paths:\n");
+ for (int i = 0; i < n; i++) {
+ if (i != src && dist[i] != INT_MAX) {
+ printf("%s -> ", stations[src]);
+ int j = i, path[MAX], idx = 0;
+ while (parent[j] != -1) {
+ path[idx++] = j;
+ j = parent[j];
+ }
+ for (int k = idx - 1; k >= 0; k--) {
+ printf("%s", stations[path[k]]);
+ if (k != 0) printf(" -> ");
+ }
+ printf(" (Total: %d km)\n", dist[i]);
+ }
+ }
+}
+int main() {
+ int n;
+ printf("Enter number of stations: ");
+ scanf("%d", &n);
+ char stations[MAX][20];
+ printf("Enter station names:\n");
+ for (int i = 0; i < n; i++) {
+ printf("Station %d: ", i + 1);
+ scanf("%s", stations[i]);
+ }
+ int graph[MAX][MAX];
+ printf("\nEnter distance matrix (0 if no direct route):\n");
+ for (int i = 0; i < n; i++)
+ for (int j = 0; j < n; j++)
+ scanf("%d", &graph[i][j]);
+ int src;
+ printf("\nEnter source station index (0 to %d): ", n - 1);
+ scanf("%d", &src);
+ dijkstra(graph, n, src, stations);
+ return 0;
+}
