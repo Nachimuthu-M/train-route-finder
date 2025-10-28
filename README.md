@@ -23,4 +23,4 @@ Input and output provided in `sample_input_output.txt`
 **Mani Kandan M.R
    NACHI MUTHU. M**  
 B.E. – Computer Science & Engineering  
-Anna University, 2025 Batch
+Anna University, (2024-2028)
